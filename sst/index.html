@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3b746b">
+  <meta name="description" content="Structural Self-Teaching (SST) transfers a unified multimodal model's own phrase-level grounding into training-time supervision for compositional image generation. NeurIPS 2026.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Structural Self-Teaching for Compositional Generation in Unified Multimodal Models">
+  <meta property="og:description" content="Teaching generation with the structure a unified model already understands. NeurIPS 2026.">
+  <meta property="og:image" content="assets/teaser.png?v=3da877bf">
+  <title>Structural Self-Teaching for Compositional Generation in Unified Multimodal Models | NeurIPS 2026</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="hero page-width">
+    <h1><span class="title-line">Structural Self-Teaching for Compositional</span> <span class="title-line">Generation in Unified Multimodal Models</span></h1>
+    <div class="authors">
+      <a href="https://bellos1203.github.io/">Jaeyoo Park<sup>1</sup></a>
+      <a href="https://cv.snu.ac.kr/index.php/~bhhan/">Bohyung Han<sup>1,2</sup></a>
+    </div>
+    <p class="affiliation"><sup>1</sup>ECE &amp; <sup>2</sup>IPAI, Seoul National University</p>
+    <p class="venue">NeurIPS 2026</p>
+    <div class="resources" aria-label="Project resources">
+      <button class="resource-button" type="button" disabled aria-label="Paper, coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4M9 12h6M9 16h6"/></svg>
+        Paper <span class="coming-soon">Coming soon</span>
+      </button>
+      <button class="resource-button" type="button" disabled aria-label="Code, coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></svg>
+        Code <span class="coming-soon">Coming soon</span>
+      </button>
+      <button class="resource-button" type="button" disabled aria-label="GenEval2 oracle data, coming soon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        Data <span class="coming-soon">Coming soon</span>
+      </button>
+    </div>
+    <p class="hero-summary">We propose <strong>SST</strong>, which turns a unified model’s own <strong>phrase-level grounding</strong> <br />into training-time supervision for more faithful <strong>compositional image generation</strong>.</p>
+  </header>
+
+  <main id="main">
+    <section class="section examples page-width" aria-labelledby="examples-title">
+      <div class="section-intro">
+        <h2 id="examples-title">Getting the pieces—and their relationships—right.</h2>
+        <p>Objects, attributes, and spatial relations need to work together.<br class="desktop-break"> Explore the same prompt across the base model, LoRA fine-tuning, and SST.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Select a compositional example">
+        <button id="tab-binding" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="example-panel" data-example="binding">Attribute binding</button>
+        <button id="tab-coverage" class="tab" type="button" role="tab" aria-selected="false" aria-controls="example-panel" tabindex="-1" data-example="coverage">Object coverage</button>
+        <button id="tab-separation" class="tab" type="button" role="tab" aria-selected="false" aria-controls="example-panel" tabindex="-1" data-example="separation">Object separation</button>
+        <button id="tab-spatial" class="tab" type="button" role="tab" aria-selected="false" aria-controls="example-panel" tabindex="-1" data-example="spatial">Spatial relations</button>
+      </div>
+      <div id="example-panel" class="example-panel" role="tabpanel" aria-labelledby="tab-binding" tabindex="0">
+        <p id="example-model" class="example-model">BLIP-3o 4B</p>
+        <p id="example-prompt" class="prompt">“a penguin and three pink cows”</p>
+        <div class="comparison-grid">
+          <figure><button class="image-button" type="button" aria-label="Enlarge base model output"><img id="example-base" src="assets/blip3o4b_base.webp" width="1024" height="1024" alt="BLIP-3o 4B base output for a penguin and three pink cows"></button><figcaption>Base model</figcaption></figure>
+          <figure><button class="image-button" type="button" aria-label="Enlarge LoRA output"><img id="example-lora" src="assets/blip3o4b_lora.webp" width="1024" height="1024" alt="BLIP-3o 4B LoRA output for a penguin and three pink cows"></button><figcaption>LoRA fine-tuning</figcaption></figure>
+          <figure class="ours"><button class="image-button" type="button" aria-label="Enlarge SST output"><img id="example-ours" src="assets/blip3o4b_ours.webp" width="1024" height="1024" alt="BLIP-3o 4B SST output for a penguin and three pink cows"></button><figcaption>SST <span>(Ours)</span></figcaption></figure>
+        </div>
+        <p id="example-note" class="example-note" aria-live="polite">The base model entangles the requested animals. SST separates the penguin from the pink cows.</p>
+      </div>
+      <p class="figure-note">Representative examples from the paper. Click an image to view it at full size.</p>
+    </section>
+
+    <section class="section abstract-section" aria-labelledby="abstract-title">
+      <div class="reading-width">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>We propose Structural Self-Teaching (SST), a novel framework that enhances compositional image generation in diffusion-based unified multimodal models (UMMs) by leveraging their internal understanding path as a source of structural supervision. The generation path of UMMs often struggles with dense compositional prompts, leading to missing objects, attribute binding failures, and spatial errors. In contrast, their understanding path localizes the same phrases in images that satisfy these prompts. SST converts this phrase-level grounding into training-time structural signals for the generation path. Specifically, we extract phrase-conditioned support masks from internal attention maps derived from the understanding path and employ them through two mechanisms. Phrase-local contrastive alignment uses these masks as pooling regions and aligns each generated phrase region with the same region of the target image. A structural scaffold builds a phrase-level layout from the same masks and modulates an intermediate spatial state of the generation path during training. The scaffold is phased out during training and removed at inference. SST requires no external structural annotations for training and no additional input at test time. Extensive experiments across multiple UMMs demonstrate that SST improves compositional fidelity over LoRA fine-tuning on the same data, with no inference-time cost.</p>
+      </div>
+    </section>
+
+    <section class="section page-width" aria-labelledby="observation-title">
+      <div class="section-intro">
+        <h2 id="observation-title">Models can localize concepts they struggle to generate.</h2>
+        <p>The understanding path provides spatially grounded phrase information.<br class="desktop-break"> SST reuses this internal structure to supervise the generation path.</p>
+      </div>
+      <figure class="wide-figure">
+        <button class="image-button" type="button" aria-label="Enlarge phrase-grounding and generation figure"><img src="assets/teaser.png?v=3da877bf" alt="Two compositional prompts with a reference image, phrase-wise attention maps, base model generation failures, and SST outputs" loading="lazy" width="2600" height="883"></button>
+        <figcaption>Reference images reveal phrase-wise grounding in the understanding path. The base model can miss objects or bind attributes incorrectly when generating from the same text. Reference images and supports are used for diagnosis or training; inference uses the original text-to-image interface.</figcaption>
+      </figure>
+      <section class="diagnostic-details" aria-labelledby="diagnostic-title">
+        <h3 id="diagnostic-title" class="detail-heading">Diagnostic across four backbones</h3>
+        <div class="diagnostic-body">
+          <p class="diagnostic-row-label">Compositional scores as prompt atomicity increases</p>
+          <div class="diagnostic-grid">
+            <figure><img src="assets/diagnostic-blip4b.png" alt="BLIP-3o 4B: oracle-image understanding scores remain relatively stable as prompt-only generation scores decline" loading="lazy"><figcaption>BLIP-3o 4B</figcaption></figure>
+            <figure><img src="assets/diagnostic-blip8b.png" alt="BLIP-3o 8B understanding and generation diagnostic" loading="lazy"><figcaption>BLIP-3o 8B</figcaption></figure>
+            <figure><img src="assets/diagnostic-showo.png" alt="Show-o2 7B understanding and generation diagnostic" loading="lazy"><figcaption>Show-o2 7B</figcaption></figure>
+            <figure><img src="assets/diagnostic-bagel.png" alt="BAGEL understanding and generation diagnostic" loading="lazy"><figcaption>BAGEL</figcaption></figure>
+          </div>
+          <p class="diagnostic-row-label">Phrase support quality against pseudo-references</p>
+          <div class="diagnostic-grid">
+            <img src="assets/supports-blip4b.png" alt="BLIP-3o 4B AIR and pointing accuracy across atomicity" loading="lazy">
+            <img src="assets/supports-blip8b.png" alt="BLIP-3o 8B AIR and pointing accuracy across atomicity" loading="lazy">
+            <img src="assets/supports-showo.png" alt="Show-o2 AIR and pointing accuracy across atomicity" loading="lazy">
+            <img src="assets/supports-bagel.png" alt="BAGEL AIR and pointing accuracy across atomicity" loading="lazy">
+          </div>
+          <p class="figure-note">Understanding is probed on oracle images; generation is evaluated from text prompts alone. These are different diagnostic conditions. AIR and pointing accuracy use Grounded-SAM pseudo-references and are not comparable to GM as the same metric.</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="section method-section" aria-labelledby="method-title">
+      <div class="page-width">
+        <div class="section-intro">
+          <h2 id="method-title">One internal teacher. Two ways to transfer structure.</h2>
+          <p>The same phrase-conditioned supports supervise what a region represents<br class="desktop-break"> and guide how phrase-level content is arranged during training.</p>
+        </div>
+        <figure class="wide-figure framework-figure">
+          <button class="image-button" type="button" aria-label="Enlarge SST framework diagram"><img src="assets/framework.png?v=3894f990" alt="SST framework: a frozen understanding path extracts phrase supports for contrastive alignment and a training-only spatial scaffold on the generation path" loading="lazy" width="2800" height="1034"></button>
+          <figcaption>Phrase-conditioned support extraction, phrase-local contrastive alignment, and the attenuated structural scaffold. Click to view the original figure at full resolution.</figcaption>
+        </figure>
+        <div class="method-columns">
+          <div><p class="step-label">Representation supervision</p><h3>Phrase-local alignment</h3><p>Pool the reference and generated features within each phrase’s support. Align the corresponding representations while distinguishing other phrases in the same prompt.</p></div>
+          <div><p class="step-label">Spatial supervision</p><h3>A training-time scaffold</h3><p>Compose the phrase representations into a spatial canvas and project it into an intermediate generation state. Scheduled dropout gradually removes access to this guidance.</p></div>
+        </div>
+        <div class="inference-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><p><strong>Original inference. No scaffold.</strong> Scaffold-on and scaffold-off steps train the same generation parameters. At deployment, the scaffold branch is removed, with no additional structural input or inference-time branch.</p></div>
+      </div>
+    </section>
+
+    <section class="section page-width" aria-labelledby="results-title">
+      <div class="section-intro">
+        <h2 id="results-title">More faithful generation across four backbones.</h2>
+        <p>SST improves both overall AM and GM over matched LoRA fine-tuning<br class="desktop-break"> on GenEval2’s 800 compositional prompts.</p>
+      </div>
+      <div class="table-scroll results-scroll" tabindex="0" role="region" aria-label="GenEval2 results table, scroll horizontally on small screens">
+        <table class="results-table">
+          <caption>GenEval2 results. Higher is better for both metrics.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Backbone</th>
+              <th scope="col">Method</th>
+              <th scope="col">AM ↑</th>
+              <th scope="col">GM ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-start">
+              <th scope="rowgroup" rowspan="3">BLIP-3o 4B</th>
+              <th scope="row">Base</th>
+              <td>53.87</td>
+              <td>11.78</td>
+            </tr>
+            <tr>
+              <th scope="row">LoRA FT</th>
+              <td>54.70 <small>± 0.18</small></td>
+              <td>13.00 <small>± 0.35</small></td>
+            </tr>
+            <tr class="sst-row">
+              <th scope="row">SST <span class="ours-small">(Ours)</span></th>
+              <td><strong>58.29</strong> <small>± 0.15</small></td>
+              <td><strong>16.13</strong> <small>± 0.28</small></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr class="group-start">
+              <th scope="rowgroup" rowspan="3">BLIP-3o 8B</th>
+              <th scope="row">Base</th>
+              <td>59.35</td>
+              <td>13.50</td>
+            </tr>
+            <tr>
+              <th scope="row">LoRA FT</th>
+              <td>60.48 <small>± 0.23</small></td>
+              <td>14.86 <small>± 0.48</small></td>
+            </tr>
+            <tr class="sst-row">
+              <th scope="row">SST <span class="ours-small">(Ours)</span></th>
+              <td><strong>61.82</strong> <small>± 0.45</small></td>
+              <td><strong>16.47</strong> <small>± 0.39</small></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr class="group-start">
+              <th scope="rowgroup" rowspan="3">Show-o2 7B</th>
+              <th scope="row">Base</th>
+              <td>63.43</td>
+              <td>15.32</td>
+            </tr>
+            <tr>
+              <th scope="row">LoRA FT</th>
+              <td>63.42 <small>± 0.38</small></td>
+              <td>16.03 <small>± 0.41</small></td>
+            </tr>
+            <tr class="sst-row">
+              <th scope="row">SST <span class="ours-small">(Ours)</span></th>
+              <td><strong>64.28</strong> <small>± 0.32</small></td>
+              <td><strong>17.11</strong> <small>± 0.58</small></td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr class="group-start">
+              <th scope="rowgroup" rowspan="3">BAGEL (14B)</th>
+              <th scope="row">Base</th>
+              <td>66.36</td>
+              <td>19.65</td>
+            </tr>
+            <tr>
+              <th scope="row">LoRA FT</th>
+              <td>73.01 <small>± 0.31</small></td>
+              <td>26.47 <small>± 0.21</small></td>
+            </tr>
+            <tr class="sst-row">
+              <th scope="row">SST <span class="ours-small">(Ours)</span></th>
+              <td><strong>74.06</strong> <small>± 0.25</small></td>
+              <td><strong>27.33</strong> <small>± 0.42</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figure-note">AM is the arithmetic mean and GM is the geometric mean. LoRA FT and SST report the mean ± sample standard deviation across three training seeds. Base denotes the pretrained model. See Table 1 in the paper for the full results.</p>
+    </section>
+
+    <section class="section validation-section" aria-labelledby="validation-title">
+      <div class="reading-width">
+        <div class="section-intro"><h2 id="validation-title">Checked against human judgments.</h2><p>A blinded study independently evaluates whether the prompt’s individual conditions are satisfied.</p></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Human evaluation results">
+          <table class="human-table"><caption>Improvement in human atom satisfaction, SST minus LoRA FT.</caption><thead><tr><th scope="col">Backbone</th><th scope="col">Δ Human AM</th><th scope="col">95% paired CI</th></tr></thead><tbody><tr><th scope="row">BLIP-3o 4B</th><td class="positive">+4.4 points</td><td>[+1.5, +7.1]</td></tr><tr><th scope="row">BAGEL</th><td class="positive">+7.0 points</td><td>[+2.7, +11.1]</td></tr></tbody></table>
+        </div>
+        <p>Three non-author annotators evaluated 80 prompts per backbone with model identities hidden. Across 2,448 evaluated atoms, human-majority and Soft-TIFA judgments agree on <strong>89%</strong> (Cohen’s κ = 0.76).</p>
+        <p class="figure-note">Human-study results from the review discussion. The complete-prompt satisfaction rate also increases, but its confidence intervals include zero at this sample size. This study evaluates compositional correctness.</p>
+      </div>
+    </section>
+
+    <section class="section page-width limitations-section" aria-labelledby="limits-title">
+      <div class="section-intro"><h2 id="limits-title">Better composition, with room to improve.</h2><p>Exact counting and densely composed prompts remain challenging.</p></div>
+      <section class="failure-details" aria-labelledby="failure-title">
+        <h3 id="failure-title" class="detail-heading">A counting failure on BAGEL</h3>
+        <div class="failure-body">
+          <p class="prompt failure-prompt">“three checkered cows, and two bicycles behind four pigs”</p>
+          <div class="comparison-grid">
+            <figure><button class="image-button" type="button" aria-label="Enlarge base model counting failure"><img src="assets/failure-base.webp" alt="Base BAGEL output missing the four pigs" loading="lazy" width="1056" height="1058"></button><figcaption>Base model</figcaption></figure>
+            <figure><button class="image-button" type="button" aria-label="Enlarge LoRA counting failure"><img src="assets/failure-lora.webp" alt="LoRA output also missing the pigs" loading="lazy" width="1060" height="1058"></button><figcaption>LoRA fine-tuning</figcaption></figure>
+            <figure><button class="image-button" type="button" aria-label="Enlarge SST counting failure"><img src="assets/failure-sst.webp" alt="SST restores pigs but generates three instead of the requested four" loading="lazy" width="1060" height="1060"></button><figcaption>SST (Ours)</figcaption></figure>
+          </div>
+          <p class="example-note">SST restores the missing pigs, but generates three instead of four. Coarse phrase supports do not provide exact instance decomposition.</p>
+        </div>
+      
+    <section class="section citation-section" aria-labelledby="citation-title">
+      <div class="reading-width">
+        <div class="citation-heading"><h2 id="citation-title">BibTeX</h2><button id="copy-citation" type="button">Copy</button></div>
+        <pre><code id="citation-text">@inproceedings{park2026structural,
+  title     = {Structural Self-Teaching for Compositional
+               Generation in Unified Multimodal Models},
+  author    = {Park, Jaeyoo and Han, Bohyung},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2026}
+}</code></pre>
+        <p id="copy-status" class="copy-status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+  <footer class="page-width"><p>SST · Structural Self-Teaching</p><p>Page layout inspired by <a href="https://dhryougit.github.io/Hallucination-Assessment-pages/">VHA</a>.</p></footer>
+
+  <dialog id="image-dialog" aria-labelledby="image-dialog-caption">
+    <button id="close-image" class="close-image" type="button" aria-label="Close enlarged image">×</button>
+    <img id="enlarged-image" alt="">
+    <p id="image-dialog-caption"></p>
+  </dialog>
+</body>
+</html>
