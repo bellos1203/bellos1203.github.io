@@ -48,3 +48,5 @@
   }
   .detail-heading { font-size: 18px; }
 }
+
+a.resource-button { cursor: pointer; }
